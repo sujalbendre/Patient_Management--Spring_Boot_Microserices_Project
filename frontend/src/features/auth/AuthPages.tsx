@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { decodeTokenRoles, defaultAppPath, useAuth } from '../../auth'
@@ -7,7 +7,7 @@ import { getError } from '../../shared/utils'
 
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="mx-auto mt-12 w-full max-w-lg space-y-4 rounded border bg-white p-6">
+    <main className="mx-4 mt-12 w-auto max-w-lg space-y-4 rounded-lg border border-border bg-surface p-6 sm:mx-auto">
       <h1 className="text-2xl font-semibold">{title}</h1>
       {children}
     </main>
@@ -42,9 +42,50 @@ export function LoginPage() {
         <Field label="Password" name="password" type="password" required autoComplete="current-password" />
         <SubmitButton disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</SubmitButton>
       </form>
-      <p>Need an account? <Link className="text-blue-700 underline" to="/register">Register</Link></p>
+      <button
+        type="button"
+        className="w-full rounded-lg border border-border bg-soft px-4 py-2 text-foreground transition hover:border-primary"
+        onClick={() => window.location.assign('/oauth2/authorization/google')}
+      >
+        Continue with Google
+      </button>
+      <p className="text-muted">Need an account? <Link className="text-primary underline" to="/register">Register</Link></p>
     </AuthLayout>
   )
+}
+
+export function OAuthCallbackPage() {
+  const { acceptAccessToken } = useAuth()
+  const navigate = useNavigate()
+  const callbackHandled = useRef(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (callbackHandled.current) return
+    callbackHandled.current = true
+
+    const url = new URL(window.location.href)
+    const token = url.searchParams.get('accessToken')
+    window.history.replaceState(null, '', '/oauth2/callback')
+
+    if (!token) {
+      setError('Google sign-in did not return an access token. Please try again.')
+      return
+    }
+
+    navigate(defaultAppPath(acceptAccessToken(token)), { replace: true })
+  }, [acceptAccessToken, navigate])
+
+  if (error) {
+    return (
+      <AuthLayout title="Sign-in failed">
+        <Notice error>{error}</Notice>
+        <Link className="text-primary underline" to="/login">Return to sign in</Link>
+      </AuthLayout>
+    )
+  }
+
+  return <div className="flex min-h-screen items-center justify-center" role="status">Completing sign-in…</div>
 }
 
 export function RegisterPage() {
@@ -76,7 +117,7 @@ export function RegisterPage() {
         <Field label="Password" name="password" type="password" required minLength={8} autoComplete="new-password" />
         <SubmitButton disabled={busy}>{busy ? 'Creating account…' : 'Register'}</SubmitButton>
       </form>
-      <p>Already registered? <Link className="text-blue-700 underline" to="/login">Sign in</Link></p>
+      <p className="text-muted">Already registered? <Link className="text-primary underline" to="/login">Sign in</Link></p>
     </AuthLayout>
   )
 }
@@ -121,11 +162,11 @@ export function GetStartedPage() {
       <h1 className="text-2xl font-semibold">Get Started</h1>
       {!choice ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <button onClick={() => setChoice('create')} className="rounded border bg-white p-8 text-left text-lg font-medium">Create Hospital</button>
-          <button onClick={() => setChoice('join')} className="rounded border bg-white p-8 text-left text-lg font-medium">Join as Staff</button>
+          <button onClick={() => setChoice('create')} className="rounded-lg border border-border bg-surface p-8 text-left text-lg font-medium transition hover:border-primary">Create Hospital</button>
+          <button onClick={() => setChoice('join')} className="rounded-lg border border-border bg-surface p-8 text-left text-lg font-medium transition hover:border-primary">Join as Staff</button>
         </div>
       ) : (
-        <section className="rounded border bg-white p-6">
+        <section className="rounded-lg border border-border bg-surface p-6">
           <h2 className="mb-4 text-xl font-medium">{choice === 'create' ? 'Create Hospital' : 'Join as Staff'}</h2>
           {error && <Notice error>{error}</Notice>}
           <form onSubmit={submit} className="mt-4 space-y-4">
@@ -137,7 +178,7 @@ export function GetStartedPage() {
             ) : <Field label="Invite code" name="code" required />}
             <div className="flex gap-3">
               <SubmitButton disabled={busy}>{busy ? 'Submitting…' : choice === 'create' ? 'Create Hospital' : 'Join as Staff'}</SubmitButton>
-              <button type="button" className="rounded border px-4 py-2" onClick={() => { setChoice(null); setError('') }}>Back</button>
+              <button type="button" className="rounded-lg border border-border bg-soft px-4 py-2 transition hover:border-primary" onClick={() => { setChoice(null); setError('') }}>Back</button>
             </div>
           </form>
         </section>

@@ -4,49 +4,58 @@ import { formatValue } from '../utils'
 
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+    <section className="space-y-6">
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {children}
     </section>
   )
 }
 
 export function Notice({ children, error = false }: { children: ReactNode; error?: boolean }) {
-  return <p role={error ? 'alert' : 'status'} className={`rounded border p-3 ${error ? 'border-red-300 bg-red-50 text-red-800' : 'border-gray-300 bg-white'}`}>{children}</p>
+  return <p role={error ? 'alert' : 'status'} className={`rounded-lg border p-3 ${error ? 'border-danger bg-danger/10 text-foreground' : 'border-border bg-surface text-muted'}`}>{children}</p>
+}
+
+export function LoadingState({ children }: { children: ReactNode }) {
+  return <p className="py-4 text-sm text-muted" role="status">{children}</p>
 }
 
 export function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
-    <label className="grid gap-1">
+    <label className="grid gap-2">
       <span className="font-medium">{label}</span>
-      <input {...props} className="rounded border border-gray-300 bg-white px-3 py-2" />
+      <input {...props} className="rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" />
     </label>
   )
 }
 
 export function TextAreaField({ label, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
   return (
-    <label className="grid gap-1">
+    <label className="grid gap-2">
       <span className="font-medium">{label}</span>
-      <textarea {...props} className="rounded border border-gray-300 bg-white px-3 py-2" />
+      <textarea {...props} className="rounded-lg border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" />
     </label>
   )
 }
 
 export function SubmitButton({ children, disabled }: { children: ReactNode; disabled?: boolean }) {
-  return <button disabled={disabled} className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">{children}</button>
+  return <button disabled={disabled} className="rounded-lg bg-primary px-4 py-2 font-medium text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">{children}</button>
 }
 
-export function DataTable({ rows, columns, empty = 'No records found.' }: { rows: RecordValue[]; columns: string[]; empty?: string }) {
-  if (rows.length === 0) return <Notice>{empty}</Notice>
+export function DataTable({ rows, columns, empty = 'No records found.', renderCell }: {
+  rows: RecordValue[]
+  columns: string[]
+  empty?: string
+  renderCell?: (row: RecordValue, column: string) => ReactNode
+}) {
+  if (rows.length === 0) return <p className="rounded-lg border border-border bg-surface p-6 text-center text-muted">{empty}</p>
   return (
-    <div className="overflow-x-auto rounded border bg-white">
+    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
       <table className="w-full border-collapse text-left">
-        <thead><tr>{columns.map((column) => <th className="border-b p-3 capitalize" key={column}>{column.replace(/([A-Z])/g, ' $1')}</th>)}</tr></thead>
+        <thead><tr>{columns.map((column) => <th className="border-b border-border p-3 text-xs font-semibold uppercase tracking-wide text-muted" key={column}>{column.replace(/([A-Z])/g, ' $1')}</th>)}</tr></thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={String(row.id ?? row.branchId ?? row.doctorId ?? row.nurseId ?? row.medicineId ?? index)}>
-              {columns.map((column) => <td className="border-b p-3" key={column}>{formatValue(row[column])}</td>)}
+            <tr className="transition-colors hover:bg-background/70" key={String(row.id ?? row.branchId ?? row.doctorId ?? row.nurseId ?? row.medicineId ?? index)}>
+              {columns.map((column) => <td className="border-b border-border p-3 last:border-b-0" key={column}>{renderCell ? renderCell(row, column) : formatValue(row[column])}</td>)}
             </tr>
           ))}
         </tbody>

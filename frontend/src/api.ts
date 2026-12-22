@@ -17,12 +17,6 @@ type AuthHandlers = {
 let authHandlers: AuthHandlers | null = null
 let refreshInProgress: Promise<string> | null = null
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
-
-if (!baseUrl) {
-  throw new Error('VITE_API_BASE_URL must be set in frontend/.env.local')
-}
-
 export function configureApiAuth(handlers: AuthHandlers | null) {
   authHandlers = handlers
 }
@@ -53,7 +47,7 @@ async function send(path: string, init: RequestInit, token: string | null) {
     headers.set('Content-Type', 'application/json')
   }
 
-  return fetch(`${baseUrl}${path.startsWith('/') ? path : `/${path}`}`, {
+  return fetch(path.startsWith('/') ? path : `/${path}`, {
     ...init,
     headers,
     credentials: 'include',

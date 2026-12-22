@@ -15,6 +15,7 @@ import java.util.UUID;
 public class DoctorResponseDto {
     private UUID doctorId;
     private UUID branchId;
+    private String branchName;
     private String name;
     private String specialization;
     private String email;

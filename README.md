@@ -42,7 +42,7 @@ The system is split into independent services:
 
 | Service | Port | Responsibility |
 | --- | ---: | --- |
-| API Gateway | `4004` | Routes `/auth/**` and `/api/**`, applies JWT validation, exposes aggregated Swagger docs |
+| API Gateway | `4004` | Routes auth, patient, hospital, billing, analytics, and notification APIs; validates JWTs on protected routes |
 | Auth Service | `4005` | Registration, login, refresh tokens, logout, user management, roles, OAuth2 login |
 | Patient Service | `4000` | Patient CRUD APIs, validation, PostgreSQL persistence, gRPC billing call, Kafka event publishing |
 | Billing Service | `4001` | HTTP service plus gRPC server on `9001` for billing account creation |
@@ -157,7 +157,7 @@ Kafka:
 
 ### Frontend
 
-Copy the project-root `.env.example` to `frontend/.env.local`, then set `VITE_API_BASE_URL` to the API Gateway URL. Do not commit `frontend/.env.local` or other real environment files. See `frontend/README.md` for frontend commands.
+The frontend proxies API requests through the gateway, keeping browser API calls and refresh-token cookies same-origin. For local development, Vite proxies to `http://localhost:4004`; in Docker, nginx proxies to the `api-gateway` service. No `VITE_API_BASE_URL` setting is required. See `frontend/README.md` for frontend commands.
 
 ### Prerequisites
 

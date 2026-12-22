@@ -1,6 +1,6 @@
 export type RecordValue = Record<string, unknown>
 export type Branch = { branchId: string; branchName: string; hospitalId?: string }
-export type Patient = {
+export type Patient = RecordValue & {
   id: string
   name: string
   email: string

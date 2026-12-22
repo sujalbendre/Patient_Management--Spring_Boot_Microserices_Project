@@ -1,5 +1,6 @@
 server:
   port: 4004 # Gateway listens on port 4004
+  forward-headers-strategy: framework
 
 management:
   endpoints:
@@ -8,7 +9,7 @@ management:
         include: health,prometheus
     health:
       show-details: always
-  zipking:
+  zipkin:
     tracing:
       endpoint: http://zipkin:9411/api/v2/spans
   tracing:
@@ -39,8 +40,13 @@ spring:
       server:
         webflux:
           routes:
+            - id: oauth2-service-route
+              uri: http://auth-service:4005
+              predicates:
+                - Path=/oauth2/**,/login/oauth2/**
+
             ## http://localhost:4004/auth/login
-            ## API GATEWAY — http://auth-service:4005/1ogin
+            ## Strip the gateway-only /auth prefix before forwarding to /v1/login.
             - id: auth-service-route
               uri: http://auth-service:4005
               predicates:
@@ -59,33 +65,29 @@ spring:
             - id: hospital-service-route
               uri: http://hospital-service:4003
               predicates:
-                - Path=/hospitals/**,/branches/**,/doctors/**,/nurses/**
+                - Path=/hospitals,/hospitals/**,/branches,/branches/**,/doctors,/doctors/**,/nurses,/nurses/**
               filters:
-                - StripPrefix=1
                 - JwtValidation
 
             - id: billing-service-route
               uri: http://billing-service:4001
               predicates:
-                - Path=/billing/**
+                - Path=/billing,/billing/**
               filters:
-                - StripPrefix=1
                 - JwtValidation
 
             - id: analytics-service-route
               uri: http://analytics-service:4002
               predicates:
-                - Path=/analytics/**
+                - Path=/analytics,/analytics/**
               filters:
-                - StripPrefix=1
                 - JwtValidation
 
             - id: notification-service-route
               uri: http://notification-service:4006
               predicates:
-                - Path=/notifications/**
+                - Path=/notifications,/notifications/**
               filters:
-                - StripPrefix=1
                 - JwtValidation
 
             - id: api-docs-patient-route

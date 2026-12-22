@@ -12,11 +12,13 @@ type TokenResponse = {
 
 type AuthContextValue = {
   accessToken: string | null
+  authReady: boolean
   roles: Role[]
   userName: string
   login: (email: string, password: string) => Promise<Role[]>
   register: (name: string, email: string, password: string) => Promise<void>
   refreshAccessToken: () => Promise<string>
+  acceptAccessToken: (token: string) => Role[]
   logout: () => Promise<void>
 }
 
@@ -43,6 +45,7 @@ export function decodeTokenRoles(token: string): Role[] {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const [accessToken, setAccessToken] = useState<string | null>(null)
+  const [authReady, setAuthReady] = useState(false)
   const [roles, setRoles] = useState<Role[]>([])
   const [userName, setUserName] = useState('')
   const accessTokenRef = useRef<string | null>(null)
@@ -54,6 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(tokens.accessToken)
     setRoles(decodeTokenRoles(tokens.accessToken))
     if (tokens.user?.name) setUserName(tokens.user.name)
+  }, [])
+
+  const acceptAccessToken = useCallback((token: string) => {
+    accessTokenRef.current = token
+    setAccessToken(token)
+    const tokenRoles = decodeTokenRoles(token)
+    setRoles(tokenRoles)
+    return tokenRoles
   }, [])
 
   const clearSession = useCallback(() => {
@@ -104,10 +115,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => configureApiAuth(null)
   }, [clearSession, navigate, refreshAccessToken])
 
+  const rehydrationAttempted = useRef(false)
+  useEffect(() => {
+    if (rehydrationAttempted.current) return
+    rehydrationAttempted.current = true
+
+    if (new URLSearchParams(window.location.search).has('accessToken')) {
+      setAuthReady(true)
+      return
+    }
+
+    refreshAccessToken()
+      .catch(() => {
+        clearSession()
+      })
+      .finally(() => {
+        setAuthReady(true)
+      })
+  }, [clearSession, refreshAccessToken])
+
   const value = useMemo(
-    () => ({ accessToken, roles, userName, login, register, refreshAccessToken, logout }),
-    [accessToken, roles, userName, login, register, refreshAccessToken, logout],
+    () => ({ accessToken, authReady, roles, userName, login, register, refreshAccessToken, acceptAccessToken, logout }),
+    [accessToken, authReady, roles, userName, login, register, refreshAccessToken, acceptAccessToken, logout],
   )
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center" role="status" aria-live="polite">
+        Restoring your session…
+      </div>
+    )
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

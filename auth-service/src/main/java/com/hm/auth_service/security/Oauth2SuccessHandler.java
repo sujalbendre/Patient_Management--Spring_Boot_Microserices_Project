@@ -17,6 +17,8 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -32,8 +34,8 @@ public class Oauth2SuccessHandler implements AuthenticationSuccessHandler {
     private final CookieService cookieService;
     private final RefreshTokenRepository refreshTokenRepository;
 
-//    @Value("${app.auth.frontend.success-redirect}")
-//    private String frontEndSuccessUrl;
+    @Value("${app.auth.frontend.success-redirect}")
+    private String frontEndSuccessUrl;
 
     /**
      * Called when a user has been successfully authenticated.
@@ -120,7 +122,12 @@ public class Oauth2SuccessHandler implements AuthenticationSuccessHandler {
         String refreshToken = jwtService.generateRefreshToken(user, refreshTokenObj.getJti());
         cookieService.attachRefreshCookie(response, refreshToken, jwtService.getRefreshTtlSeconds());
 
-
-        response.getWriter().write("Login Successful");
+        String redirectUrl = UriComponentsBuilder.fromUriString(frontEndSuccessUrl)
+                .queryParam("accessToken", accessToken)
+                .build()
+                .encode()
+                .toUriString();
+        response.setHeader("Cache-Control", "no-store");
+        response.sendRedirect(redirectUrl);
     }
 }

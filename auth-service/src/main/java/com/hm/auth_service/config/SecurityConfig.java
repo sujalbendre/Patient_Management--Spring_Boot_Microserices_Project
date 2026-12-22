@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorizeHttpsRequests ->
                         authorizeHttpsRequests
                                 .requestMatchers("/actuator/prometheus", "/actuator/health").permitAll()
+                                .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                                 .requestMatchers("/v1/create-hospital", "/v1/join-with-code").authenticated()
                                 .requestMatchers(AppConstants.AUTH_PUBLIC_URL).permitAll()
                                 .requestMatchers(HttpMethod.GET).hasAnyRole(AppConstants.STAFF_ROLE, AppConstants.ADMIN_ROLE)

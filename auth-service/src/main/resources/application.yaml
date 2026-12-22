@@ -1,5 +1,11 @@
 server:
   port: 4005
+  forward-headers-strategy: framework
+
+app:
+  auth:
+    frontend:
+      success-redirect: ${APP_AUTH_FRONTEND_SUCCESS_REDIRECT:http://localhost:5173/oauth2/callback}
 
 management:
   endpoints:

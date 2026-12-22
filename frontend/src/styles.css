@@ -2,8 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --color-background: #fafafd;
+  --color-background-rgb: 250 250 253;
+  --color-surface: #ffffff;
+  --color-soft: #eeeffd;
+  --color-foreground: #122056;
+  --color-muted: #59617e;
+  --color-border: #e1e4f2;
+  --color-primary: #5b65dc;
+  --color-primary-rgb: 91 101 220;
+  --color-primary-hover: #4b55c8;
+  --color-on-primary: #ffffff;
+  --color-accent: #5b65dc;
+  --color-accent-rgb: 91 101 220;
+  --color-danger: #5b65dc;
+  --color-danger-rgb: 91 101 220;
+}
+
+@layer base {
+  html {
+    @apply bg-background text-foreground;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-background text-foreground antialiased;
+  }
+}
+
 body {
-  @apply m-0 bg-gray-50 text-gray-900;
+  min-width: 320px;
 }
 
 button,
@@ -11,4 +40,18 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+select {
+  @apply rounded-lg border border-border bg-surface px-3 py-2 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
+}
+
+button:not(:disabled) {
+  @apply cursor-pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
 }

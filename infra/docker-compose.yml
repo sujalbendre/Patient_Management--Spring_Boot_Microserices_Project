@@ -309,6 +309,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       HOSPITAL_SERVICE_URL: http://hospital-service:4003
+      APP_AUTH_FRONTEND_SUCCESS_REDIRECT: ${APP_AUTH_FRONTEND_SUCCESS_REDIRECT:-http://localhost:5173/oauth2/callback}
       MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
 
   api-gateway:
@@ -320,6 +321,7 @@ services:
       auth-service: { condition: service_started }
     environment:
       AUTH_SERVICE_URL: http://auth-service:4005
+      APP_CORS_ALLOWED_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
 
   # Frontend
@@ -328,7 +330,7 @@ services:
     build:
       context: ../frontend
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_API_BASE_URL: ""
     container_name: frontend
     networks: [internal]
     ports: ["5173:80"]

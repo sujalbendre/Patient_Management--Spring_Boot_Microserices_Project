@@ -16,13 +16,15 @@ export function AdminRoute({ children }: { children?: ReactNode }) {
 }
 
 export function PublicOnlyRoute() {
-  const { accessToken, roles } = useAuth()
+  const { accessToken, authReady, roles } = useAuth()
+  if (!authReady) return null
   if (accessToken) return <Navigate to={defaultAppPath(roles)} replace />
   return <Outlet />
 }
 
 export function HomeRoute() {
-  const { accessToken, roles } = useAuth()
+  const { accessToken, authReady, roles } = useAuth()
+  if (!authReady) return null
   if (!accessToken) return <Navigate to="/login" replace />
   return <Navigate to={defaultAppPath(roles)} replace />
 }

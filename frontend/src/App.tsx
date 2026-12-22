@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AdminRoute, AccessRoute, HomeRoute, PublicOnlyRoute } from './app/route-guards'
 import { AppShell } from './app/AppShell'
-import { LoginPage, RegisterPage, GetStartedPage } from './features/auth/AuthPages'
+import { LoginPage, RegisterPage, GetStartedPage, OAuthCallbackPage } from './features/auth/AuthPages'
 import { StaffPage, BranchesPage, InviteCodePage } from './features/hospital/HospitalPages'
 import { PatientsPage, PatientRegistrationPage, PatientDetailPage } from './features/patients/PatientPages'
 import { NotificationsPage } from './features/notifications/NotificationsPage'
@@ -10,6 +10,7 @@ import { AnalyticsPage } from './features/analytics/AnalyticsPage'
 function App() {
   return (
     <Routes>
+      <Route path="/oauth2/callback" element={<OAuthCallbackPage />} />
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

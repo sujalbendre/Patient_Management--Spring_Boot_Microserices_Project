@@ -7,7 +7,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class DoctorMapper {
     public DoctorResponseDto toDto(Doctor entity) {
-        return new DoctorResponseDto(entity.getDoctorId(), entity.getBranch().getBranchId(), entity.getName(),
+        return new DoctorResponseDto(entity.getDoctorId(), entity.getBranch().getBranchId(),
+                entity.getBranch().getBranchName(), entity.getName(),
                 entity.getSpecialization(), entity.getEmail(), entity.getPhone(), entity.getCreatedAt(), entity.getUpdatedAt());
     }
 }
